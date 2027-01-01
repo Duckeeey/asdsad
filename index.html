@@ -81,7 +81,6 @@
     .success { color: #16a34a; }
     .error { color: #dc2626; }
     
-    /* Animacija za loading */
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
@@ -100,18 +99,14 @@
 </head>
 <body>
 
-  <!-- Data atributi za uspjehe i greške -->
+  <!-- Poruke koje će Formspreen automatski popunjavati -->
   <div class="message" data-fs-success></div>
   <div class="message" data-fs-error></div>
 
-  <form id="forma" method="POST">
+  <form id="forma">
     
     <label for="broj">Upišite broj</label>
     
-    <!-- 
-       Ključno: Ime polja mora biti 'phone_number' da bi Formspree prepoznao podatke 
-       kao da su dio standardne forme, a ne AJAX poziva.
-    -->
     <input 
       type="tel" 
       id="broj" 
@@ -150,16 +145,13 @@
     input.addEventListener('input', () => {
       let val = input.value;
       if (!val.startsWith(prefix)) {
-        // Ukloni sve brojeve i razmake na početku, zadrži ostalo
         const rest = val.replace(/^\+?\s*385\s*/, '');
         input.value = prefix + rest;
       } else {
-        // Samo ukloni viškove razmaka između +385 i broja
         input.value = val.replace(/(\+385)\s+(?=\d)/, '$1 ');
       }
     });
 
-    // Fokusiranje polja pri učitavanju
     window.onload = () => input.focus();
 
     // Dodajemo custom spinner dok se šalje
@@ -179,7 +171,7 @@
       } else {
         dugmeText.textContent = 'Pokušaj ponovo';
         dugme.style.background = '#dc2626';
-        dugme.disabled = false; // Omogući ponovni pokušaj
+        dugme.disabled = false; 
       }
     });
   </script>
