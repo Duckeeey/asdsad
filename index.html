@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Unos Broja</title>
+  <title>Upisite broj</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -17,35 +17,29 @@
     }
     form {
       background: #fff;
-      padding: 24px;
-      border-radius: 16px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      width: 300px;
+      gap: 10px;
+      width: 280px;
     }
     label {
       font-size: 14px;
       font-weight: 600;
       color: #18181b;
-      margin-bottom: 4px;
     }
     input {
-      padding: 12px 14px;
-      font-size: 16px;
-      border: 2px solid #e4e4e7;
+      padding: 10px 12px;
+      font-size: 15px;
+      border: 1px solid #d4d4d8;
       border-radius: 8px;
       outline: none;
-      transition: border-color 0.2s;
-      width: 100%;
     }
-    input:focus { 
-      border-color: #2563eb; 
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-    }
+    input:focus { border-color: #2563eb; }
     button {
-      padding: 12px;
+      padding: 10px;
       font-size: 15px;
       font-weight: 600;
       color: #fff;
@@ -53,127 +47,82 @@
       border: none;
       border-radius: 8px;
       cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
-      margin-top: 4px;
     }
-    button:hover:not(:disabled) { 
-      background: #1d4ed8; 
-      transform: translateY(-1px);
-    }
-    button:active:not(:disabled) {
-      transform: translateY(0);
-    }
+    button:hover { background: #1d4ed8; }
     button:disabled { 
       background: #9ca3af; 
       cursor: not-allowed; 
-      opacity: 0.8;
     }
     .message {
       text-align: center;
       font-size: 13px;
-      font-weight: 500;
       min-height: 20px;
-      margin-top: 4px;
-      opacity: 0;
-      transition: opacity 0.3s;
+      margin-top: 5px;
     }
-    .message.visible { opacity: 1; }
     .success { color: #16a34a; }
     .error { color: #dc2626; }
-    
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    .spinner {
-      display: inline-block;
-      width: 12px;
-      height: 12px;
-      border: 2px solid #fff;
-      border-top-color: transparent;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin-right: 8px;
-      vertical-align: middle;
-    }
   </style>
 </head>
 <body>
 
-  <!-- Ovdje će Formspree ubaciti poruke o uspjesima/greškama -->
+  <!-- Poruke koje će Formspree automatski prikazati -->
   <div class="message" data-fs-success></div>
-  <div class="message" data-fs-error></div>
+  <div class="message" error data-fs-error></div>
 
   <form id="forma">
-    
-    <label for="broj">Upišite broj</label>
-    
-    <input 
-      type="tel" 
-      id="broj" 
-      name="phone_number" 
-      value="+385 " 
-      autocomplete="tel" 
-      required
-      placeholder="Ostavite +385 i upišite broj"
-    >
-    
-    <button type="submit" id="dugme">
-      <span class="text">Pošalji</span>
-    </button>
-    
+    <label for="broj">Upisite broj</label>
+    <input type="tel" id="broj" value="+385 " autocomplete="tel" required>
+    <button type="submit" id="dugme">Pošalji</button>
   </form>
 
   <!-- Učitavamo Formspree Ajax biblioteku -->
   <script src="https://unpkg.com/@formspree/ajax@1"></script>
   
   <script>
-    // Inicijalizacija forme s tvojim ID-jem
+    // Inicijalizacija forme s ID-jem moewbglo
     window.formspree = window.formspree || function () {
-      (formspree.q = formspree.q || []).push(arguments);
+      (window.formspree.q = window.formspree.q || []).push(arguments);
     };
-    formspree('initForm', { 
-      formElement: '#forma', 
-      formId: 'moewbglo' 
-    });
+    
+    window.onload = function() {
+      formspree('initForm', {
+        formElement: '#forma',
+        formId: 'moewbglo'
+      });
+      
+      const input = document.getElementById('broj');
+      const prefix = '+385 ';
 
-    const input = document.getElementById('broj');
-    const prefix = '+385 ';
-    const dugme = document.getElementById('dugme');
-    const dugmeText = dugme.querySelector('.text');
+      // Održavanje prefiksa +385
+      input.addEventListener('input', () => {
+        if (!input.value.startsWith(prefix)) {
+          const rest = input.value.replace(/^\+?\s*385\s*/, '');
+          input.value = prefix + rest;
+        } else {
+          // Uklanja višak razmaka unutar broja ako korisnik upiše nešto poput "+385  123"
+          input.value = input.value.replace(/(\+385)\s+(?=\d)/, '$1 ');
+        }
+      });
 
-    // Logika za održavanje +385 prefiksa
-    input.addEventListener('input', () => {
-      let val = input.value;
-      if (!val.startsWith(prefix)) {
-        const rest = val.replace(/^\+?\s*385\s*/, '');
-        input.value = prefix + rest;
-      } else {
-        input.value = val.replace(/(\+385)\s+(?=\d)/, '$1 ');
-      }
-    });
+      // Customizacija dugmeta jer library ponekad resetira sadržaj
+      const dugme = document.getElementById('dugme');
+      const originalText = dugme.textContent;
 
-    window.onload = () => input.focus();
+      document.addEventListener('fs-submitting', (e) => {
+        dugme.disabled = true;
+        dugme.textContent = 'Šaljem...';
+      });
 
-    // Dodajemo custom spinner dok se šalje
-    document.addEventListener('fs-submitting', (e) => {
-      dugmeText.textContent = '';
-      dugme.innerHTML = '<span class="spinner"></span> Šaljem...';
-    });
-
-    // Kada je forma poslana
-    document.addEventListener('fs-submitted', (e) => {
-      if (e.detail.state.succeeded) {
-        dugmeText.textContent = '✓ Poslano';
-        dugme.style.background = '#16a34a';
-        input.disabled = true;
-        input.parentElement.style.opacity = '0.6';
-        document.getElementById('forma').style.pointerEvents = 'none';
-      } else {
-        dugmeText.textContent = 'Pokušaj ponovo';
-        dugme.style.background = '#dc2626';
-        dugme.disabled = false; 
-      }
-    });
+      document.addEventListener('fs-submitted', (e) => {
+        if (e.detail.state.succeeded) {
+          dugme.textContent = 'Poslano';
+          input.disabled = true;
+        } else {
+          dugme.disabled = false;
+          dugme.textContent = originalText;
+        }
+      });
+    };
   </script>
 </body>
 </html>
