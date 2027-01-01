@@ -65,9 +65,8 @@
 </head>
 <body>
 
-  <!-- Poruke koje će Formspree automatski prikazati -->
-  <div class="message" data-fs-success></div>
-  <div class="message" error data-fs-error></div>
+  <div class="message success" id="msgSuccess"></div>
+  <div class="message error" id="msgError"></div>
 
   <form id="forma">
     <label for="broj">Upisite broj</label>
@@ -75,54 +74,60 @@
     <button type="submit" id="dugme">Pošalji</button>
   </form>
 
-  <!-- Učitavamo Formspree Ajax biblioteku -->
-  <script src="https://unpkg.com/@formspree/ajax@1"></script>
-  
   <script>
-    // Inicijalizacija forme s ID-jem moewbglo
-    window.formspree = window.formspree || function () {
-      (window.formspree.q = window.formspree.q || []).push(arguments);
-    };
-    
-    window.onload = function() {
-      formspree('initForm', {
-        formElement: '#forma',
-        formId: 'moewbglo'
-      });
+    const input = document.getElementById('broj');
+    const prefix = '+385 ';
+    const dugme = document.getElementById('dugme');
+    const msgSuccess = document.getElementById('msgSuccess');
+    const msgError = document.getElementById('msgError');
+    const form = document.getElementById('forma');
+
+    // Održavanje prefiksa +385
+    input.addEventListener('input', () => {
+      if (!input.value.startsWith(prefix)) {
+        const rest = input.value.replace(/^\+?\s*385\s*/, '');
+        input.value = prefix + rest;
+      } else {
+        input.value = input.value.replace(/(\+385)\s+(?=\d)/, '$1 ');
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const broj = input.value.trim();
       
-      const input = document.getElementById('broj');
-      const prefix = '+385 ';
+      dugme.disabled = true;
+      dugme.textContent = 'Šaljem...';
+      msgSuccess.textContent = '';
+      msgError.textContent = '';
 
-      // Održavanje prefiksa +385
-      input.addEventListener('input', () => {
-        if (!input.value.startsWith(prefix)) {
-          const rest = input.value.replace(/^\+?\s*385\s*/, '');
-          input.value = prefix + rest;
-        } else {
-          // Uklanja višak razmaka unutar broja ako korisnik upiše nešto poput "+385  123"
-          input.value = input.value.replace(/(\+385)\s+(?=\d)/, '$1 ');
-        }
-      });
+      try {
+        // Koristimo direktni fetch na Formspree API
+        const response = await fetch(`https://formspree.io/f/moewbglo`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            broj: broj,
+            _subject: 'Novi broj'
+          })
+        });
 
-      // Customizacija dugmeta jer library ponekad resetira sadržaj
-      const dugme = document.getElementById('dugme');
-      const originalText = dugme.textContent;
-
-      document.addEventListener('fs-submitting', (e) => {
-        dugme.disabled = true;
-        dugme.textContent = 'Šaljem...';
-      });
-
-      document.addEventListener('fs-submitted', (e) => {
-        if (e.detail.state.succeeded) {
+        if (response.ok) {
           dugme.textContent = 'Poslano';
           input.disabled = true;
+          msgSuccess.textContent = 'Uspješno poslano!';
         } else {
-          dugme.disabled = false;
-          dugme.textContent = originalText;
+          throw new Error('Greška pri slanju');
         }
-      });
-    };
+      } catch (err) {
+        dugme.disabled = false;
+        dugme.textContent = 'Pošalji';
+        msgError.textContent = 'Došlo je do greške. Pokušajte ponovo.';
+      }
+    });
   </script>
 </body>
 </html>
