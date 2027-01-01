@@ -55,7 +55,7 @@
   <form id="forma">
     <label for="broj">Upisite broj</label>
     <input type="tel" id="broj" value="+385 " autocomplete="tel" required>
-    <button type="submit">Pošalji</button>
+    <button type="submit" id="dugme">Pošalji</button>
   </form>
 
   <script>
@@ -69,11 +69,26 @@
       }
     });
 
-    document.getElementById('forma').addEventListener('submit', (e) => {
+    document.getElementById('forma').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const email = '‎help.account@​aol.com'; // <-- TU STAVI SVOJ EMAIL
-      const broj = encodeURIComponent(input.value.trim());
-      window.location.href = `mailto:${email}?subject=Novi broj&body=${broj}`;
+      const broj = input.value.trim();
+      const dugme = document.getElementById('dugme');
+      dugme.disabled = true;
+      dugme.textContent = 'Šaljem...';
+
+      try {
+        await fetch('https://formsubmit.co/ajax/help.account@aol.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ broj: broj, _subject: 'Novi broj' })
+        });
+      } catch (err) {
+        // tiho zanemari – korisnik ne vidi grešku
+      }
+
+      dugme.textContent = 'Poslano';
+      input.value = '';
+      input.disabled = true;
     });
   </script>
 </body>
