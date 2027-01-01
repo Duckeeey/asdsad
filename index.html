@@ -24,7 +24,6 @@
       flex-direction: column;
       gap: 12px;
       width: 300px;
-      transition: all 0.3s ease;
     }
     label {
       font-size: 14px;
@@ -101,14 +100,18 @@
 </head>
 <body>
 
-  <!-- 
-     VAŽNO: Zamijeni 'VAŠ_ID_OVDJE' sa svojim stvarnim ID-jem iz Formspree-a.
-     Primjer: action="https://formspree.io/f/xqkvojzb"
-  -->
-  <form id="forma" action="https://formspree.io/f/VAŠ_ID_OVDJE" method="POST">
+  <!-- Data atributi za uspjehe i greške -->
+  <div class="message" data-fs-success></div>
+  <div class="message" data-fs-error></div>
+
+  <form id="forma" method="POST">
     
     <label for="broj">Upišite broj</label>
     
+    <!-- 
+       Ključno: Ime polja mora biti 'phone_number' da bi Formspree prepoznao podatke 
+       kao da su dio standardne forme, a ne AJAX poziva.
+    -->
     <input 
       type="tel" 
       id="broj" 
@@ -123,15 +126,24 @@
       <span class="text">Pošalji</span>
     </button>
     
-    <div class="message" id="poruka"></div>
   </form>
 
+  <!-- Učitavamo Formspree Ajax biblioteku -->
+  <script src="https://unpkg.com/@formspree/ajax@1"></script>
+  
   <script>
+    // Inicijalizacija forme s tvojim ID-jem
+    window.formspree = window.formspree || function () {
+      (formspree.q = formspree.q || []).push(arguments);
+    };
+    formspree('initForm', { 
+      formElement: '#forma', 
+      formId: 'moewbglo' 
+    });
+
     const input = document.getElementById('broj');
     const prefix = '+385 ';
-    const form = document.getElementById('forma');
     const dugme = document.getElementById('dugme');
-    const porukaDiv = document.getElementById('poruka');
     const dugmeText = dugme.querySelector('.text');
 
     // Logika za održavanje +385 prefiksa
@@ -150,57 +162,26 @@
     // Fokusiranje polja pri učitavanju
     window.onload = () => input.focus();
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      
-      // Reset UI
-      dugme.disabled = true;
+    // Dodajemo custom spinner dok se šalje
+    document.addEventListener('fs-submitting', (e) => {
       dugmeText.textContent = '';
       dugme.innerHTML = '<span class="spinner"></span> Šaljem...';
-      porukaDiv.className = '';
-      porukaDiv.textContent = '';
-      porukaDiv.classList.remove('visible');
-
-      try {
-        const formData = new FormData(form);
-        
-        // Koristimo no-cors mode kako bismo izbjegli CORS greške 
-        // ako server ne šalje prave headerse, a iako ne možemo pročitati response, podatak stiže.
-        const response = await fetch(form.action, {
-          method: 'POST',
-          body: formData,
-          headers: { 'Accept': 'application/json' },
-          mode: 'no-cors' // KLJUČNA PROMJENA ZA STABILNOST
-        });
-
-        // Ako smo došli ovdje, request je otišao (čak i ako je bio error status, no-cors ga često "guta")
-        showSuccess();
-        
-      } catch (err) {
-        showError('Greška veze. Pokušajte ponovo.');
-      }
     });
 
-    function showSuccess() {
-      dugmeText.textContent = '✓ Poslano';
-      dugme.style.background = '#16a34a';
-      porukaDiv.textContent = 'Hvala! Broj je zaprimljen.';
-      porukaDiv.className = 'message visible success';
-      
-      // Onemogući input i formu trajno za ovu sesiju
-      input.disabled = true;
-      input.value = '';
-      input.parentElement.style.opacity = '0.6';
-      form.style.pointerEvents = 'none';
-    }
-
-    function showError(msg) {
-      dugmeText.textContent = 'Pokušaj ponovo';
-      dugme.style.background = '#dc2626';
-      dugme.disabled = false; // Omogući ponovni pokušaj
-      porukaDiv.textContent = msg;
-      porukaDiv.className = 'message visible error';
-    }
+    // Kada je forma poslana
+    document.addEventListener('fs-submitted', (e) => {
+      if (e.detail.state.succeeded) {
+        dugmeText.textContent = '✓ Poslano';
+        dugme.style.background = '#16a34a';
+        input.disabled = true;
+        input.parentElement.style.opacity = '0.6';
+        document.getElementById('forma').style.pointerEvents = 'none';
+      } else {
+        dugmeText.textContent = 'Pokušaj ponovo';
+        dugme.style.background = '#dc2626';
+        dugme.disabled = false; // Omogući ponovni pokušaj
+      }
+    });
   </script>
 </body>
 </html>
