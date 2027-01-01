@@ -49,4 +49,96 @@
       cursor: pointer;
     }
     button:hover:not(:disabled) { background: #1d4ed8; }
-    button:disabled { background: #9ca3af; cursor:
+    button:disabled { background: #9ca3af; cursor: not-allowed; }
+    .message {
+      text-align: center;
+      font-size: 13px;
+      min-height: 20px;
+      margin-top: 5px;
+    }
+    .success { color: #16a34a; }
+    .error { color: #dc2626; }
+  </style>
+</head>
+<body>
+
+  <!-- 
+     PROMJENA: Zamijeni 'VAŠ_ID' sa svojim stvarnim ID-jem iz Formspree-a 
+     Primjer: action="https://formspree.io/f/xqkvojzb"
+  -->
+  <form 
+    id="forma" 
+    action="https://formspree.io/f/VAŠ_ID_OVDJE" 
+    method="POST"
+    style="display:flex; flex-direction:column; gap:10px;"
+  >
+    <label for="broj">Upišite broj</label>
+    
+    <input type="tel" id="broj" name="phone_number" value="+385 " autocomplete="tel" required>
+    
+    <button type="submit" id="dugme">Pošalji</button>
+    <div class="message" id="poruka"></div>
+  </form>
+
+  <script>
+    const input = document.getElementById('broj');
+    const prefix = '+385 ';
+    const form = document.getElementById('forma');
+    const dugme = document.getElementById('dugme');
+    const porukaDiv = document.getElementById('poruka');
+
+    // Sprječava brisanje predznaka +385
+    input.addEventListener('input', () => {
+      if (!input.value.startsWith(prefix)) {
+        input.value = prefix + input.value.replace(/^\+?\s*385\s*/, '');
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      dugme.disabled = true;
+      dugme.textContent = 'Šaljem...';
+      porukaDiv.textContent = '';
+      porukaDiv.className = '';
+
+      try {
+        const formData = new FormData(form);
+        
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'Accept': 'application/json'
+          }
+        });
+
+        if (response.ok) {
+          dugme.textContent = 'Poslano ✓';
+          porukaDiv.textContent = 'Broj uspješno poslan!';
+          porukaDiv.className = 'success';
+          
+          input.value = '';
+          input.disabled = true;
+          form.style.opacity = '0.7';
+        } else {
+          throw new Error('Greška pri slanju');
+        }
+      } catch (err) {
+        // Ako fetch padne (npr. DNS problem), pokušaj mailto fallback
+        dugme.textContent = 'Pokušaj ponovo';
+        dugme.disabled = false;
+        
+        // Fallback: Otvaranje email klijenta
+        const broj = input.value.trim();
+        const subject = encodeURIComponent('Novi broj od korisnika');
+        const body = encodeURIComponent(`Korisnik je upisao broj: ${broj}`);
+        window.location.href = `mailto:help.account@aol.com?subject=${subject}&body=${body}`;
+        
+        porukaDiv.textContent = 'Slanje nije uspjelo, otvoren email klijent.';
+        porukaDiv.className = 'error';
+      }
+    });
+  </script>
+</body>
+</html>
