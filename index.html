@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upisite broj</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f4f4f5;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 280px;
+    }
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #18181b;
+    }
+    input {
+      padding: 10px 12px;
+      font-size: 15px;
+      border: 1px solid #d4d4d8;
+      border-radius: 8px;
+      outline: none;
+    }
+    input:focus { border-color: #2563eb; }
+    button {
+      padding: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      background: #2563eb;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <form id="forma">
+    <label for="broj">Upisite broj</label>
+    <input type="tel" id="broj" value="+385 " autocomplete="tel" required>
+    <button type="submit">Pošalji</button>
+  </form>
+
+  <script>
+    const input = document.getElementById('broj');
+    const prefix = '+385 ';
+
+    // Ne da korisniku da obriše +385
+    input.addEventListener('input', () => {
+      if (!input.value.startsWith(prefix)) {
+        input.value = prefix + input.value.replace(/^\+?\s*385\s*/, '');
+      }
+    });
+
+    document.getElementById('forma').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = 'tvoj@email.hr'; // <-- TU STAVI SVOJ EMAIL
+      const broj = encodeURIComponent(input.value.trim());
+      window.location.href = `mailto:${email}?subject=Novi broj&body=${broj}`;
+    });
+  </script>
+</body>
+</html>
