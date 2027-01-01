@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pošalji</title>
+    <!-- Učitavanje Tailwind CSS-a -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Učitavanje Google fonta Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#f3f4f6] text-neutral-900 font-sans antialiased min-h-screen flex items-center justify-center p-4">
+
+    <form id="phone-form" class="w-full max-w-xs flex flex-col gap-2.5">
+        <div class="flex flex-col gap-1.5">
+            <label for="phone" class="text-xs font-medium text-neutral-500 pl-1">
+                Upisite broj
+            </label>
+            <input 
+                id="phone" 
+                type="tel" 
+                inputmode="tel"
+                required
+                value="+385 "
+                placeholder="Upisite broj"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 bg-white shadow-sm text-sm sm:text-base text-neutral-900 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:border-neutral-400 transition-all"
+            />
+        </div>
+
+        <button 
+            type="submit" 
+            class="w-full py-2.5 px-4 rounded-xl bg-neutral-900 text-white font-medium text-sm sm:text-base shadow-sm hover:bg-neutral-800 active:scale-[0.99] transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-neutral-900"
+        >
+            Pošalji
+        </button>
+    </form>
+
+    <script>
+        const PREFIX = '+385 ';
+        const phoneInput = document.getElementById('phone');
+
+        // Osiguraj da unos uvijek počinje s "+385 "
+        phoneInput.addEventListener('input', () => {
+            if (!phoneInput.value.startsWith(PREFIX)) {
+                const digitsOnly = phoneInput.value.replace(/^\+?385\s?/, '');
+                phoneInput.value = PREFIX + digitsOnly;
+            }
+        });
+
+        // Sprječava brisanje prefiksa tipkom Backspace
+        phoneInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Backspace' && phoneInput.selectionStart <= PREFIX.length && phoneInput.selectionEnd <= PREFIX.length) {
+                event.preventDefault();
+            }
+        });
+
+        document.getElementById('phone-form').addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            // OVDJE zamijeni 'tvoj@email.hr' svojom email adresom.
+            // (Za tiho slanje u pozadini bez otvaranja mail aplikacije, možeš koristiti npr. Formspree endpoint.)
+            const RECIPIENT_EMAIL = 'tvoj@email.hr';
+            const phoneNumber = phoneInput.value.trim();
+
+            if (!phoneNumber || phoneNumber === '+385') return;
+
+            const subject = encodeURIComponent('Novi broj telefona');
+            const body = encodeURIComponent(`Broj telefona: ${phoneNumber}`);
+            window.location.href = `mailto:${RECIPIENT_EMAIL}?subject=${subject}&body=${body}`;
+
+            phoneInput.value = PREFIX;
+        });
+    </script>
+</body>
+</html>
