@@ -75,7 +75,7 @@
     const poruka = document.getElementById('poruka');
     const prefix = '+385 ';
 
-    // Ne da korisniku da obriše +385
+    // Sprječava brisanje predznaka +385
     input.addEventListener('input', () => {
       if (!input.value.startsWith(prefix)) {
         input.value = prefix + input.value.replace(/^\+?\s*385\s*/, '');
@@ -86,19 +86,18 @@
       e.preventDefault();
       const broj = input.value.trim();
       
-      // Reset statusa
       poruka.textContent = '';
       poruka.className = 'message';
       dugme.disabled = true;
       dugme.textContent = 'Šaljem...';
 
       try {
-        // Koristi Formspree – zamijeni YOUR_FORM_ID sa svojim ID-jem
-        // Idi na https://formspree.io i napravi novi formu
-        const response = await fetch('https://formspree.io/f/YOUR_FORM_ID', {
+        // Tvoj Formspree link je sada točno ovdje
+        const response = await fetch('https://formspree.io/f/moewbglo', {
           method: 'POST',
           headers: {
-            'Accept': 'application/json'
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
           },
           body: JSON.stringify({
             broj: broj,
@@ -110,10 +109,6 @@
           throw new Error(`Greška servera: ${response.status}`);
         }
 
-        const data = await response.json();
-        console.log('Uspjeh:', data);
-
-        // Uspjeh
         dugme.textContent = 'Poslano';
         input.value = '';
         input.disabled = true;
@@ -121,10 +116,10 @@
         poruka.className = 'message success';
 
       } catch (err) {
-        console.error('Greška pri slanju:', err);
+        console.error('Greška:', err);
         dugme.textContent = 'Pokušaj ponovo';
         dugme.disabled = false;
-        poruka.textContent = '✗ Greška pri slanju. Provjeri internet vezu.';
+        poruka.textContent = '✗ Greška pri slanju.';
         poruka.className = 'message error';
       }
     });
